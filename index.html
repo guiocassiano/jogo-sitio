@@ -157,6 +157,7 @@
         .cat-btn {
             border-radius: 18px; padding: 18px 14px; display: flex; flex-direction: column; align-items: flex-start; gap: 8px; border: 2px solid transparent; text-align: left;
         }
+        .cat-btn.cat-locked { opacity: .35; filter: grayscale(.8); box-shadow: none; }
         .cat-btn .icon { font-size: 1.6rem; }
         .cat-btn .label { font-size: 1rem; font-weight: 800; line-height: 1.1; }
         .btn-full-width { grid-column: span 2; flex-direction: row; align-items: center; justify-content: center; padding: 16px; }
@@ -229,6 +230,13 @@
         .cat-block li { padding: 8px 0; border-bottom: 1px solid var(--border-color); font-size: 0.9rem; font-weight: 600; }
         .scope-tag { font-size: 0.65rem; padding: 2px 6px; border-radius: 100px; border: 1px solid currentColor; margin-right: 6px; }
 
+        .rules-bar { display: none; width: 100%; max-width: 380px; margin: 0 auto 12px; gap: 8px; }
+        .rule-chip { flex: 1 1 0; min-width: 0; background: var(--primary-red); color: #fff; border-radius: 14px; padding: 9px 10px; display: flex; flex-direction: column; gap: 2px; box-shadow: 0 4px 12px rgba(255,59,48,0.3); }
+        .rule-chip.urgent { background: #D92B22; animation: pulseAlert 0.8s infinite alternate; }
+        .rc-top { font-size: 0.62rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.5px; opacity: 0.85; }
+        .rc-name { font-size: 0.95rem; font-weight: 900; line-height: 1.15; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rc-target { font-size: 0.72rem; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .rc-turns { align-self: flex-start; margin-top: 4px; background: rgba(0,0,0,0.25); padding: 3px 7px; border-radius: 6px; font-size: 0.68rem; font-weight: 800; white-space: nowrap; }
         .toast { position: fixed; left: 50%; bottom: 24px; transform: translateX(-50%) translateY(20px); background: #000; color: var(--text-light); padding: 12px 18px; border-radius: 100px; font-weight: 800; font-size: 0.9rem; opacity: 0; pointer-events: none; transition: 0.25s; z-index: 300; max-width: 90%; text-align: center; }
         .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
     </style>
@@ -236,10 +244,7 @@
 <body>
 
     <!-- Banner fixo da Regra do Chefe: fica visível em todas as telas do jogo até a regra acabar -->
-    <div id="active-rule-banner" class="active-rule-banner">
-        <span id="rule-text"></span>
-        <div class="rule-turns" id="rule-turns-left"></div>
-    </div>
+    <div id="rules-bar" class="rules-bar"></div>
 
     <!-- TELA 1: CADASTRO -->
     <div id="setup-screen" class="screen active">
@@ -298,7 +303,7 @@
             </button>
             <button class="cat-btn" style="background: #AF52DE; color: #fff;" onclick="drawCard('Regra do Chefe')">
                 <span class="icon">👑</span>
-                <span class="label">Regra do Chefe</span>
+                <span class="label" id="lbl-regra">Regra do Chefe</span>
             </button>
             <button class="cat-btn" style="background: #FFCC00; color: #000;" onclick="drawCard('Tirar a Sorte')">
                 <span class="icon">🎰</span>
@@ -444,11 +449,14 @@
     <div id="toast" class="toast"></div>
 
     <script>
-        const REV = ['já fingiu que entendeu uma piada só para não passar vergonha.','já ficou olhando a geladeira aberta sem saber o que queria.','já disse “estou chegando” ainda deitado no sofá.','já ouviu a própria voz gravada e quis sumir.','já pesquisou um sintoma no Google e achou que ia morrer.','já gastou dinheiro em algo e escondeu do parceiro(a).','já usou o “estou em reunião” para fugir de uma ligação.','já esqueceu o aniversário de alguém importante.','já dormiu antes das 22h num sábado e achou ótimo.','já mandou “kkkk” sem ter rido nem um pouco.','já chorou de raiva no trabalho e voltou como se nada tivesse acontecido.','já ficou stalkeando o perfil de um ex às 3 da manhã.','já bebeu demais e prometeu nunca mais fazer isso na vida.','já começou uma dieta e desistiu antes do primeiro final de semana.','já errou o nome de alguém depois de conversar por uma hora.','já deu “curtir” sem querer numa foto antiga de alguém.','já foi pego cantando sozinho no carro.','já respondeu “tudo bem” quando estava tudo péssimo.','já virou a noite achando que dava conta no dia seguinte.','já pediu comida mesmo com a casa cheia de mantimentos.','já fingiu estar no telefone para evitar conversar com alguém.','já tropeçou em público e fingiu que foi proposital.','já esqueceu onde estacionou o carro.','já deixou uma planta morrer por pura falta de cuidado.','já discutiu com o(a) parceiro(a) por um motivo ridículo.','já passou mal de tanto comer em um churrasco.','já cancelou um compromisso em cima da hora por preguiça.','já pegou no sono em um evento caro.','já terminou um namoro por mensagem.'];
+        const REV = ['já fingiu que entendeu uma piada só para não passar vergonha.','já ficou olhando a geladeira aberta sem saber o que queria.','já disse “estou chegando” ainda deitado no sofá.','já ouviu a própria voz gravada e quis sumir.','já pesquisou um sintoma no Google e achou que ia morrer.','já gastou dinheiro em algo e escondeu do parceiro(a).','já usou o “estou em reunião” para fugir de uma ligação.','já esqueceu o aniversário de alguém importante.','já dormiu antes das 22h num sábado e achou ótimo.','já mandou “kkkk” sem ter rido nem um pouco.','já chorou de raiva no trabalho e voltou como se nada tivesse acontecido.','já bebeu demais e prometeu nunca mais fazer isso na vida.','já começou uma dieta e desistiu antes do primeiro final de semana.','já errou o nome de alguém depois de conversar por uma hora.','já deu “curtir” sem querer numa foto antiga de alguém.','já foi pego cantando sozinho no carro.','já respondeu “tudo bem” quando estava tudo péssimo.','já virou a noite achando que dava conta no dia seguinte.','já pediu comida mesmo com a casa cheia de mantimentos.','já fingiu estar no telefone para evitar conversar com alguém.','já tropeçou em público e fingiu que foi proposital.','já esqueceu onde estacionou o carro.','já deixou uma planta morrer por pura falta de cuidado.','já discutiu com o(a) parceiro(a) por um motivo ridículo.','já passou mal de tanto comer em um churrasco.','já cancelou um compromisso em cima da hora por preguiça.','já pegou no sono em um evento caro.',];
         const COM = ['já mandou uma foto sua sem querer para a pessoa errada.','já sentiu ciúme de alguém e negou até o fim.','já disse “hoje eu não bebo” e foi o último a ir embora.','já dividiu a conta sem concordar e ficou quieto.','já esqueceu uma senha importante e precisou recuperar.','já mentiu no currículo, nem que fosse um pouquinho.','já combinou algo no grupo e foi o primeiro a furar.','já quebrou algo na casa dos outros e não contou.','já mandou um “oi sumido” só por interesse.','já usou uma música para indiretar alguém.','já deixou um prato sujo na pia até o dia seguinte.','já tirou mais de 20 selfies para postar só uma.','já saiu de um grupo de WhatsApp sem avisar.','já tomou café às 22h e depois reclamou que não conseguia dormir.','já perdeu o celular dentro de casa e procurou por meia hora.','já quis largar tudo e viver em um sítio.','já viu o dia amanhecer sem ter planejado.','já abriu a geladeira de madrugada só para ver o que tinha.','já recebeu um elogio e não soube o que responder.','já falou sozinho em voz alta e alguém ouviu.'];
-        const DES = ['Imite um animal escolhido pelo grupo por 10 segundos. Se não fizer, beba 2 shots.','Fale um trava-língua sem errar. Se errar, beba 1 shot.','Dance sem música por 15 segundos. Se não dançar, beba 2 shots.','Faça uma declaração de amor dramática para um objeto da sala. Se não fizer, beba 2 shots.','Fique em silêncio por 30 segundos sem rir. Se rir, beba 2 shots.','Diga o nome de 5 filmes em 10 segundos. Se não conseguir, beba 2 shots.','Elogie sinceramente cada pessoa da roda. Se não fizer, beba 3 shots.','Imite a voz de alguém da roda e o grupo tenta adivinhar. Se ninguém acertar, beba 1 shot.','Faça 10 agachamentos agora. Se não fizer, beba 3 shots.','Cante o refrão de uma música. Se não cantar, beba 2 shots.','Fale o alfabeto de trás para frente. Se errar, beba 2 shots.','Equilibre uma colher no nariz por 5 segundos. Se não conseguir, beba 1 shot.','Passe 1 minuto sem dizer a palavra “não”. Se falar, beba 2 shots.','Conte o seu maior mico em 20 segundos. Se não contar, beba 3 shots.'];
+        const TL_TEXT = 'Trava-língua! Fale sem errar, rápido e três vezes seguidas o trava-língua sorteado. Se errar, beba 1 shot.';
+        const TRAVAS = ['Casa suja, chão sujo. Chão sujo, casa suja.','O bode bravo berra e baba na barba.','Bagre branco, branco bagre.','No ninho de mafagafos, sete mafagafinhos há.','A aranha arranha a rã. A rã arranha a aranha. Nem a aranha arranha a rã. Nem a rã arranha a aranha.','Um limão, mil limões, um milhão de limões.','O peito do pé de Pedro é preto. Quem disser que o peito do pé de Pedro é preto, tem o peito do pé mais preto do que o peito do pé de Pedro.','O rato roeu a roupa do rei de Roma.','Pedro Paulo Pereira Pinto, pequeno pintor português, pinta portas por parte.','Luzia lustrou o lustre listrado de Lúcia.','Três pratos de trigo para três tigres tristes.'];
+        let travasUsadas = [];
+        const DES = [TL_TEXT,'Imite um animal escolhido pelo grupo por 10 segundos. Se não fizer, beba 2 shots.','Dance sem música por 15 segundos. Se não dançar, beba 2 shots.','Faça uma declaração de amor dramática para um objeto da sala. Se não fizer, beba 2 shots.','Fique em silêncio por 30 segundos sem rir. Se rir, beba 2 shots.','Diga o nome de 5 filmes em 10 segundos. Se não conseguir, beba 2 shots.','Elogie sinceramente cada pessoa da roda. Se não fizer, beba 3 shots.','Imite a voz de alguém da roda e o grupo tenta adivinhar. Se ninguém acertar, beba 1 shot.','Faça 10 agachamentos agora. Se não fizer, beba 3 shots.','Cante o refrão de uma música. Se não cantar, beba 2 shots.','Fale o alfabeto de trás para frente. Se errar, beba 2 shots.','Equilibre uma colher no nariz por 5 segundos. Se não conseguir, beba 1 shot.','Passe 1 minuto sem dizer a palavra “não”. Se falar, beba 2 shots.','Conte o seu maior mico em 20 segundos. Se não contar, beba 3 shots.'];
         const INS = ['estiver usando relógio ou pulseira','estiver de tênis','estiver usando algo azul','estiver de óculos','tiver tatuagem','estiver sem meias','tiver mais de 100 fotos de comida na galeria','estiver com o celular em modo silencioso','estiver com a tela do celular trincada','tiver mais de 50 mensagens não lidas','estiver usando brinco ou piercing','estiver de bermuda ou short','tiver um pet em casa','tiver nascido em um mês com 31 dias','estiver de cabelo preso','tiver irmão ou irmã mais velho(a)','tiver quebrado o celular este ano','estiver usando algo vermelho','tiver a letra A no nome','estiver descalço','tiver carro','estiver de barba','usar o modo escuro no celular'];
-        const ACO = ['ficar um mês sem celular','abrir mão do seu café ou refrigerante favorito por um ano','cantar no karaokê na frente de desconhecidos','passar uma semana sem tomar banho quente','nunca mais usar o Instagram','ficar um ano sem carne','ir de pijama para o trabalho por uma semana','ficar 6 meses sem ver séries e filmes','morar 6 meses em outro país','dormir no chão por um mês','pagar a próxima rodada de todos','nunca mais usar sapatos','ficar uma semana sem falar com seu parceiro(a)'];
+        const ACO = [['sair pelado na rua por 3 horas em um lugar cheio de gente',20000],['andar de roupa íntima o dia inteiro no seu trabalho',25000],['tomar banho de mangueira pelado no meio de uma praça',35000],['pular de paraquedas pelado',80000],['ter o seu histórico de pesquisas publicado na internet',100000],['beber um copo de xixi',100000],['passar 1 mês em uma casa lotada de aranhas',500000],['comer uma barata inteira',150000],['comer um pedaço de barata em todas as refeições por 1 semana',400000],['lamber o sovaco de um desconhecido suado',50000],['beber um shake de ovo cru, sardinha e leite azedo',30000],['ir trabalhar normalmente depois de 1 semana sem banho e sem escovar os dentes',40000],['comer algo que caiu no chão de um banheiro público',20000],['passar 1 mês comendo só insetos',150000],['dormir 1 noite sozinho em um cemitério',60000],['ficar 1 hora de olhos vendados em uma sala com cobras soltas',120000],['raspar a cabeça e as sobrancelhas',40000],['dormir 1 mês em um quarto cheio de bonecas antigas',400000]];
         const ALT = ['Quem é mais provável de chegar atrasado ao próprio casamento?','Quem é mais provável de perder o celular hoje?','Quem mais reclama do trânsito?','Quem é mais provável de ganhar na loteria e sumir?','Quem é mais ciumento(a) da roda?','Quem tem o pior gosto musical?','Quem seria o primeiro a morrer num filme de terror?','Quem mais come escondido?','Quem é mais provável de chorar em um filme?','Quem tem mais fotos no celular?','Quem dirige pior?','Quem é o mais gastão da roda?','Quem tem o sono mais pesado?','Quem mais mente sobre a hora em que está chegando?'];
 
         const X = (cat, scope, text) => ({ cat, scope, text });
@@ -471,13 +479,42 @@
             R('target', 'Você é o Chefe! Escolha uma pessoa que deve imitar um animal à sua escolha toda vez que beber. Se esquecer, bebe 1 shot.', ['Miar depois de beber.', 'Latir depois de beber.'])
         ];
 
+        const money = v => 'R$ ' + v.toLocaleString('pt-BR');
+        const mkAco = ([deal, v], i) => {
+            const all = i % 2 === 1; // metade para todos decidirem, metade individual
+            return { cat: 'Acordo', scope: all ? 'all' : 'self', rule: 'refuse',
+                text: (all ? 'Quem toparia ' : 'Você toparia ') + deal + ' em troca de ' + money(v) + '? ' + (all ? 'Quem NÃO topar, bebe.' : 'Se NÃO aceitar, beba.') };
+        };
+        const DES2 = ["Faça a mímica de um filme escolhido pelo grupo em 30 segundos. Se ninguém acertar, beba 2 shots.", "Cante o refrão de um sertanejo com muita emoção. Se o grupo achar sem graça, beba 2 shots.", "Dance funk por 15 segundos como se estivesse em um clipe. Se o grupo achar fraco, beba 2 shots.", "Imite um cantor famoso por 15 segundos. Se ninguém adivinhar quem é, beba 2 shots.", "Faça uma cena dramática de novela em 20 segundos. Se o grupo não se convencer, beba 2 shots.", "Faça um discurso de casamento para um objeto da mesa em 20 segundos. Se o grupo não aplaudir, beba 2 shots.", "Faça 10 flexões de braço. Se não conseguir, beba 3 shots.", "Fique na posição de prancha por 20 segundos. Se não aguentar, beba 3 shots.", "Faça uma propaganda de 20 segundos vendendo o copo de alguém da roda. Se o grupo não comprar, beba 2 shots.", "Dê um abraço de 5 segundos em cada pessoa da roda. Se não quiser, beba 2 shots.", "Conte a sua pior cantada. Se o grupo não rir, beba 2 shots.", "Imite alguém da roda por 15 segundos. Se a pessoa não reconhecer, beba 2 shots.", "Fale em rimas por 30 segundos. Se errar, beba 2 shots.", "Faça a sua melhor cara de choro por 10 segundos. Se não convencer, beba 1 shot.", "Diga 5 coisas que você admira em alguém da roda em 15 segundos. Se travar, beba 2 shots.", "Narre como locutor esportivo alguém bebendo por 20 segundos. Se o grupo achar ruim, beba 2 shots.", "Fale o alfabeto de trás para frente em 15 segundos. Se errar, beba 2 shots."];
+        const DES2_ALL = ["Todos: a roda inteira faz a mímica de um animal ao mesmo tempo. O grupo vota no pior e ele bebe.", "Todos: dancem funk por 20 segundos. O grupo vota no mais desengonçado, e ele bebe.", "Todos cantam juntos o parabéns. Quem errar a letra ou parar primeiro bebe.", "Todos: fiquem em silêncio por 30 segundos sem rir. Quem rir primeiro bebe.", "Todos: joguem pedra, papel e tesoura em eliminatória. Quem perder a final bebe.", "Todos: apontem ao mesmo tempo para quem tem mais ciúme. O mais apontado bebe.", "Todos: façam cara de bravo olhando um para o outro por 10 segundos. Quem rir primeiro bebe.", "Todos: levantem ao mesmo tempo. O último a ficar de pé bebe.", "Todos: toquem o nariz ao mesmo tempo quando alguém gritar “já”. O último bebe.", ];
+        const RULES_MORE = [
+            R("rule", "Você é o Chefe! Escolha um apelido obrigatório para todos usarem uns com os outros nesta rodada. Quem esquecer, bebe 1 shot.", ["Todos são “Majestade”.", "Todos são “Chefe”."]),
+            R("rule", "Você é o Chefe! Defina um jeito obrigatório de segurar o copo nesta rodada. Quem segurar diferente, bebe 1 shot.", ["Com as duas mãos.", "Com o cotovelo apoiado na mesa."]),
+            R("rule", "Você é o Chefe! Escolha um som obrigatório antes de cada fala nesta rodada. Quem esquecer, bebe 1 shot.", ["Mugido.", "Miado."]),
+            R("rule", "Você é o Chefe! Escolha uma palavra que todos devem usar para terminar cada frase nesta rodada. Quem esquecer, bebe 1 shot.", ["“...entendeu?”", "“...pois é.”"]),
+            R("rule", "Você é o Chefe! Ninguém pode levantar da cadeira nesta rodada sem pedir a sua permissão. Quem levantar sem pedir, bebe 1 shot.", []),
+            R("rule", "Você é o Chefe! Proíba todos de apontar com o dedo nesta rodada: só vale apontar com o cotovelo. Quem apontar com o dedo, bebe 1 shot.", []),
+            R("rule", "Você é o Chefe! Todos devem falar sussurrando nesta rodada. Quem falar alto, bebe 1 shot.", []),
+            R("rule", "Você é o Chefe! Escolha uma pose obrigatória para quando alguém disser “saúde”. Quem esquecer, bebe 1 shot.", ["Mão no coração.", "Fazer sinal de paz."]),
+            R("rule", "Você é o Chefe! Escolha uma pergunta que ninguém pode responder nesta rodada. Quem responder, bebe 1 shot.", ["“Que horas são?”", "“Quem vai beber agora?”"]),
+            R("target", "Você é o Chefe! Escolha uma pessoa que deve elogiar quem está à esquerda dela toda vez que falar nesta rodada. Se esquecer, bebe 1 shot.", []),
+            R("target", "Você é o Chefe! Escolha uma pessoa que deve ficar de pé sempre que alguém brindar. Se esquecer, bebe 1 shot.", []),
+            R("target", "Você é o Chefe! Escolha uma pessoa que só pode falar sussurrando nesta rodada. Se falar alto, bebe 1 shot.", []),
+            R("target", "Você é o Chefe! Escolha uma pessoa que deve obedecer uma ordem sua a cada jogada nesta rodada. Se recusar, bebe 1 shot.", ["Pedir uma dança de 5 segundos.", "Pedir um elogio."]),
+            R("target", "Você é o Chefe! Escolha uma pessoa que deve pedir permissão a você antes de beber nesta rodada. Se esquecer, bebe 1 shot.", []),
+            R("target", "Você é o Chefe! Escolha uma pessoa que deve falar com voz de locutor de rádio romântico nesta rodada. Se esquecer, bebe 1 shot.", [])
+        ];
+
         deck.push(
             ...REV.map(t => X('Revelação', 'all', 'Beba se você ' + t)),
             ...COM.map(t => X('Comum', 'all', 'Beba se você ' + t)),
             ...DES.map(t => X('Desafio', 'self', t)),
+            ...DES2.map(t => X('Desafio', 'self', t)),
+            ...DES2_ALL.map(t => X('Desafio', 'all', t)),
+            ...RULES_MORE,
             ...INS.map(t => X('Inspeção', 'all', 'Quem ' + t + ' bebe.')),
-            ...ACO.map(t => ({ cat: 'Acordo', scope: 'self', text: `Você toparia ${t} em troca de R$ 50.000? Se NÃO aceitar, beba.`, rule: 'refuse' })),
-            ...ALT.map(q => X('Modo Alternativo', 'vote', `O grupo vota: ${q} O mais votado bebe.`))
+            ...ACO.map(mkAco),
+                        ...ALT.map(q => X('Modo Alternativo', 'vote', `O grupo vota: ${q} O mais votado bebe.`))
         );
 
         deck = deck.filter((c, i, self) => i === self.findIndex((t) => t.text === c.text));
@@ -498,7 +535,8 @@
         let currentTurnIndex = 0;
         let activeCard = null;
         let countDrinks = false;
-        let activeRule = null; // { author, authorIdx }
+        let activeRules = []; // até 3 regras ao mesmo tempo: { author, authorIdx, target }
+        const MAX_RULES = 3;
         let curScreen = 'setup-screen';
         let roundPlayers = [], rouletteList = [];
 
@@ -552,23 +590,28 @@
         }
 
         // Banner fixo: aparece em todas as telas do jogo até a vez voltar a quem criou a regra
-        function updateRuleBanner() {
-            const banner = document.getElementById('active-rule-banner');
-            const inGame = ['turn-screen', 'card-screen', 'roulette-screen', 'assign-drinks-screen'].includes(curScreen);
-            if (!activeRule || !inGame) { banner.style.display = 'none'; return; }
-
+        function ruleLeft(r) { // jogadas (de quem está ativo) até a vez voltar ao autor da regra
             const n = players.length;
-            let left = 0, k = currentTurnIndex; // jogadas (de quem está ativo) até voltar ao autor
-            do { if (players[k].active) left++; k = (k + 1) % n; } while (k !== activeRule.authorIdx);
-            banner.style.display = 'flex';
-            document.getElementById('rule-turns-left').textContent = left === 1 ? 'última jogada' : `faltam ${left} jogadas`;
-            if (left === 1) {
-                banner.classList.add('urgent');
-                document.getElementById('rule-text').innerHTML = `🚨 <b>ÚLTIMA JOGADA!</b> A regra de ${ruleWho()} acaba depois desta vez.`;
-            } else {
-                banner.classList.remove('urgent');
-                document.getElementById('rule-text').innerHTML = `👑 A regra de ${ruleWho()} está valendo!`;
-            }
+            let left = 0, k = currentTurnIndex;
+            do { if (players[k].active) left++; k = (k + 1) % n; } while (k !== r.authorIdx);
+            return left;
+        }
+
+        function updateRuleBanner() {
+            const bar = document.getElementById('rules-bar');
+            const lbl = document.getElementById('lbl-regra');
+            if (lbl) lbl.textContent = 'Regra do Chefe' + (activeRules.length ? ` (${activeRules.length}/${MAX_RULES})` : '');
+            if (lbl) { const b = lbl.closest('button'); if (b) b.classList.toggle('cat-locked', activeRules.length >= MAX_RULES); }
+            const inGame = ['turn-screen', 'card-screen', 'roulette-screen', 'assign-drinks-screen'].includes(curScreen);
+            if (!activeRules.length || !inGame) { bar.style.display = 'none'; return; }
+            bar.style.display = 'flex';
+            bar.innerHTML = activeRules.map(r => {
+                const left = ruleLeft(r);
+                const urgent = left === 1;
+                return `<div class="rule-chip${urgent ? ' urgent' : ''}"><div class="rc-top">👑 Regra de</div><div class="rc-name">${esc(r.author)}</div>` +
+                    (r.target ? `<div class="rc-target">para ${esc(r.target)}</div>` : '') +
+                    `<div class="rc-turns">${urgent ? 'última jogada' : 'faltam ' + left}</div></div>`;
+            }).join('');
         }
 
         function drawCard(category) {
@@ -580,12 +623,21 @@
                 return;
             }
 
+            if (category === 'Regra do Chefe' && activeRules.length >= MAX_RULES) return showMsg('Já existem 3 regras ativas! Espere uma acabar.');
             let availableCards = deck.filter(c => !playedCards.some(pc => pc.text === c.text));
+            if (activeRules.length >= MAX_RULES) availableCards = availableCards.filter(c => c.cat !== 'Regra do Chefe'); // vale também para a carta aleatória
             if (category !== 'Comum') availableCards = availableCards.filter(c => c.cat === category);
 
             if (availableCards.length === 0) return showMsg(`Acabaram as cartas de ${category}!`);
 
             activeCard = availableCards[Math.floor(Math.random() * availableCards.length)];
+            if (activeCard.text === TL_TEXT) { // trava-língua: sorteia um diferente a cada vez
+                let pool = TRAVAS.filter(t => !travasUsadas.includes(t));
+                if (!pool.length) { travasUsadas = []; pool = TRAVAS.slice(); }
+                const t = pool[Math.floor(Math.random() * pool.length)];
+                travasUsadas.push(t);
+                activeCard = Object.assign({}, activeCard, { text: 'Fale sem errar, rápido e três vezes seguidas: “' + t + '” Se errar, beba 1 shot.' });
+            }
             renderActiveCard();
         }
 
@@ -701,6 +753,7 @@
                 let hint = "Selecione quem bebeu.";
                 if (activeCard.scope === 'self') hint = "Ajuste se o jogador bebeu.";
                 else if (activeCard.scope === 'vote') hint = "Marque quem recebeu mais votos.";
+                if (activeCard.cat === 'Acordo') hint = "Marque quem NÃO aceitou o acordo (esses bebem).";
                 document.getElementById('assign-hint').textContent = hint;
 
                 const container = document.getElementById('drinks-checkboxes');
@@ -751,16 +804,15 @@
 
         function moveToNextActive() {
             const n = players.length;
-            let idx = currentTurnIndex, ended = false;
-            do {
-                idx = (idx + 1) % n;
-                if (activeRule && idx === activeRule.authorIdx) ended = true;
-            } while (!players[idx].active);
+            let idx = currentTurnIndex;
+            const visited = [];
+            do { idx = (idx + 1) % n; visited.push(idx); } while (!players[idx].active);
             currentTurnIndex = idx;
-            if (ended) {
-                const author = activeRule.author;
-                activeRule = null;
-                showMsg(`A regra de ${author} acabou!`);
+            // cada regra acaba quando a vez passa (ou volta) para quem a criou
+            const ended = activeRules.filter(r => visited.includes(r.authorIdx));
+            if (ended.length) {
+                activeRules = activeRules.filter(r => !visited.includes(r.authorIdx));
+                showMsg(ended.length === 1 ? `A regra de ${ended[0].author} acabou!` : `As regras de ${ended.map(r => r.author).join(' e ')} acabaram!`);
             }
         }
 
@@ -848,6 +900,7 @@
         }
         function scopeLabel(c, short) {
             const m = { self: 'INDIVIDUAL', vote: short ? 'GRUPO VOTA' : 'O GRUPO VOTA', rule: 'REGRA PARA TODOS', target: 'REGRA PARA 1 PESSOA' };
+            if (c.cat === 'Acordo' && c.scope === 'all') return short ? 'TODOS' : 'TODOS DECIDEM';
             return m[c.scope] || (short ? 'TODOS' : 'TODOS BEBEM');
         }
         function fullText(c) {
@@ -855,15 +908,12 @@
         }
 
         // ===== Regra do Chefe: para todos ou direcionada =====
-        function ruleWho() {
-            return `<b>${esc(activeRule.author)}</b>` + (activeRule.target ? ` para <b>${esc(activeRule.target)}</b>` : '');
-        }
-        function activateRule(targetIdx) {
-            activeRule = {
+                function activateRule(targetIdx) {
+            activeRules.push({
                 author: players[currentTurnIndex].name,
                 authorIdx: currentTurnIndex,
                 target: (targetIdx === null || targetIdx === undefined) ? null : players[targetIdx].name
-            };
+            });
             playedCards.push(activeCard);
             nextTurn();
         }
@@ -903,7 +953,7 @@
         function setupTimer(card) {
             stopTimer();
             const btn = document.getElementById('btn-timer');
-            const m = card.text.match(/(\d+)\s*(segundos?|minutos?)/i);
+            const m = card.cat === 'Desafio' ? card.text.match(/(\d+)\s*(segundos?|minutos?)/i) : null; // timer só em desafios reais
             if (!m) { timerTotal = 0; btn.style.display = 'none'; return; }
             timerTotal = parseInt(m[1], 10) * (/^min/i.test(m[2]) ? 60 : 1);
             btn.style.display = 'flex';
